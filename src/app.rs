@@ -1,3 +1,5 @@
+mod proc;
+
 use crossterm::event::{self, Event::{self}, KeyCode, KeyEventKind};
 use ratatui::{DefaultTerminal, prelude::*, widgets::{Block, Paragraph, Row, Table, TableState}};
 
@@ -50,35 +52,42 @@ impl Widget for &mut App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let layout = Layout::default()
                     .direction(Direction::Vertical)
-                    .constraints(vec![Constraint::Percentage(50), Constraint::Percentage(50)])
+                    .constraints(vec![Constraint::Percentage(8), Constraint::Percentage(92)])
                     .split(area);
 
-        let block = Block::bordered()
-                    .title(Line::from("Proc List").centered())
-                    .title_bottom(Line::from(vec![
-                            "Quit".into(),
-                            "<Q>".bold().blue()
-                            ]
-                        ).centered()
-                    );
+        let block = Block::bordered();
 
-        Paragraph::new("This is where the proc list will go")
+        let lines = vec![
+            Line::from("top-rs").bold(),
+            Line::from_iter([
+                "Quit: ".into(),
+                Span::styled("<Q>", Style::new().bold().blue())
+            ])
+
+        ];
+
+        Paragraph::new(lines)
+                    .centered()
                     .block(block)
                     .centered()
                     .render(layout[0], buf);
 
-        let header = Row::new(["PID", "PPID"]);
+        let header = Row::new(["PID", "PPID", "NAME"]);
 
-        let rows = [
-            Row::new(["0", "0"]),
-            Row::new(["1", "0"])
-        ];
+        let procs = proc::query_procs();
+
+        let mut rows: Vec<Row> = Vec::new();
+
+        for proc in &procs {
+            rows.push(proc.into());
+        }
 
         let footer = Row::new(["End"]);
 
         let widths = [
-            Constraint::Percentage(50),
-            Constraint::Percentage(50)
+            Constraint::Percentage(33),
+            Constraint::Percentage(33),
+            Constraint::Percentage(33)
         ];
 
         let table = Table::new(rows, widths)
