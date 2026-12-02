@@ -1,8 +1,3 @@
-use std::mem::size_of;
-use crossterm::event::{self, Event, KeyCode, KeyEventKind};
-use ratatui::{DefaultTerminal, prelude::*, symbols::border, widgets::{Block, Paragraph}};
-use windows::Win32::{Foundation::CloseHandle, System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS}};
-
 mod app;
 
 fn main() -> std::io::Result<()> {
@@ -27,5 +22,5 @@ fn main() -> std::io::Result<()> {
     //     CloseHandle(snapshot)?;
     // }
     // Ok(())
-    ratatui::run(|terminal| app::App::default().run(terminal))
+    ratatui::run(|terminal| app::App::new().run(terminal))
 }
